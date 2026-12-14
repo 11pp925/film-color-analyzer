@@ -6,10 +6,110 @@ import numpy as np
 import streamlit as st
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 
-st.set_page_config(page_title='Film Color Analyzer', page_icon='🎬', layout='wide')
-st.title('🎬 Film Color Analyzer')
-st.caption('영화 색채 분석 도구 | Explore the dominant colors in a film still')
-st.write('Upload a film still to discover its dominant colors, their proportions, and a downloadable palette.')
+
+st.set_page_config(
+    page_title="Film Color Analyzer",
+    page_icon="🎬",
+    layout="wide"
+)
+
+st.markdown("""
+<style>
+.stApp {
+    background-color: #101216;
+    color: #F2F0EB;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #191C22;
+}
+
+[data-testid="stSidebar"] * {
+    color: #E5E5E5;
+}
+
+.block-container {
+    max-width: 1200px;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+
+h1, h2, h3 {
+    color: #F2F0EB !important;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+[data-testid="stMarkdownContainer"] p {
+    color: #D0D0D0;
+}
+
+[data-testid="stFileUploaderDropzone"] {
+    background-color: #191C22;
+    border: 1px dashed #716653;
+    border-radius: 14px;
+}
+
+.stButton button, .stDownloadButton button {
+    background-color: #242830;
+    color: #DCC5A0;
+    border: 1px solid #716653;
+    border-radius: 8px;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover {
+    background-color: #39352E;
+    color: #FFFFFF;
+    border-color: #DCC5A0;
+}
+
+[data-testid="stImage"] img {
+    border-radius: 12px;
+}
+
+.hero-label {
+    color: #DCC5A0;
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 600;
+}
+
+.hero-title {
+    color: #F2F0EB;
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1.2;
+    margin-top: 14px;
+}
+
+.hero-subtitle {
+    color: #A5A7AD;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 15px;
+    margin-bottom: 28px;
+}
+</style>
+
+<div class="hero-label">
+    CINEMA / COLOR / VISUAL ANALYSIS
+</div>
+
+<div class="hero-title">
+    Every frame<br>tells a story.
+</div>
+
+<div class="hero-subtitle">
+    Explore the visual language of cinema through color.<br>
+    Upload a film still to discover its palette,
+    color distribution and visual atmosphere.
+</div>
+""", unsafe_allow_html=True)
+
+st.divider()
+
 
 with st.sidebar:
     st.header('Settings')

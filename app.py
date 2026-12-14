@@ -1,5 +1,6 @@
 import io
 import csv
+from google import genai
 from collections import Counter
 
 import numpy as np
@@ -310,6 +311,86 @@ if uploaded is not None:
         )
 
 
+        st.divider()
+        st.subheader('✦ AI Color Interpretation')
+
+        st.caption(
+            'Explore cinematic aesthetics, emotional '
+            'atmosphere and creative color choices with Gemini AI.'
+        )
+
+        palette_text = ', '.join(
+            f'{rgb_hex(rgb)} ({pct:.1f}%)'
+            for rgb, pct in colors
+        )
+
+        prompt = f"""
+        You are a professional film colorist and cinematography analyst.
+
+        Analyze the following color data from an image.
+
+        Dominant colors: {palette_text}
+        Color temperature: {tone_label}
+        Brightness: {brightness_pct:.1f}%
+        Saturation: {saturation:.1f}%
+        Contrast: {contrast:.1f}%
+
+        Provide a concise cinematic color interpretation
+        in English using these four sections:
+
+        ### 01 / Color Harmony
+        Explain the relationship between the dominant colors.
+
+        ### 02 / Emotional Atmosphere
+        Describe possible moods suggested by the colors.
+
+        ### 03 / Cinematic Style
+        Discuss the potential visual aesthetic.
+
+        ### 04 / Creative Suggestions
+        Suggest practical color grading techniques.
+
+        Write 2-3 sentences per section.
+        Use accessible and professional language.
+        Do not invent the film's plot, subjects,
+        or director's intentions.
+        Base your interpretation only on the provided data.
+        """
+
+        if st.button(
+            '✦ Generate AI Interpretation',
+            type='primary',
+            use_container_width=True
+        ):
+            try:
+                with st.spinner(
+                    'Analyzing cinematic colors...'
+                ):
+                    client = genai.Client(
+                        api_key=st.secrets['GEMINI_API_KEY']
+                    )
+
+                    response = client.models.generate_content(
+                        model='gemini-2.5-flash',
+                        contents=prompt
+                    )
+
+                    st.markdown(response.text)
+
+                    st.download_button(
+                        'Download AI Interpretation',
+                        data=response.text,
+                        file_name='ai_color_analysis.txt',
+                        mime='text/plain'
+                    )
+
+            except Exception:
+                st.warning(
+                    'AI analysis is temporarily unavailable. '
+                    'Please check your API configuration '
+                    'or try again later.'
+                )
+
         png = make_palette(colors)
         st.download_button('⬇️ Download palette PNG', png, file_name='film_color_palette.png', mime='image/png')
         csv_buffer = io.StringIO()
@@ -324,4 +405,4 @@ else:
     st.info('Upload an image above to begin the analysis.')
 
 st.divider()
-st.caption('Built with Python, Streamlit, Pillow, and NumPy. No API key required.')
+st.caption('Built with Python, Streamlit, Pillow, NumPy and Google Gemini AI.')

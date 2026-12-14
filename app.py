@@ -384,7 +384,7 @@ if uploaded is not None:
                         mime='text/plain'
                     )
 
-                       except Exception as e:
+            except Exception as e:
                 st.error("AI analysis failed.")
                 st.write("Error type:", type(e).__name__)
                 st.write("Error code:", getattr(e, "code", "Unknown"))

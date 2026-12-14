@@ -30,7 +30,7 @@ st.markdown("""
 
 .block-container {
     max-width: 1200px;
-    padding-top: 3rem;
+    padding-top: 6rem;
     padding-bottom: 3rem;
 }
 
@@ -92,6 +92,9 @@ h1, h2, h3 {
     margin-bottom: 28px;
 }
 </style>
+[data-testid="stHeader"] {
+    background-color: #101216;
+}
 
 <div class="hero-label">
     CINEMA / COLOR / VISUAL ANALYSIS

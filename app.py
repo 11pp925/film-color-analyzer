@@ -92,9 +92,6 @@ h1, h2, h3 {
     margin-bottom: 28px;
 }
 </style>
-[data-testid="stHeader"] {
-    background-color: #101216;
-}
 
 <div class="hero-label">
     CINEMA / COLOR / VISUAL ANALYSIS
@@ -170,8 +167,39 @@ if uploaded is not None:
                 st.markdown(f'**{hex_value}**')
                 st.caption(f'{pct:.1f}%')
 
+   
         st.subheader('Color distribution')
-        st.bar_chart({rgb_hex(rgb): pct for rgb, pct in colors}, horizontal=True)
+
+        segments = ''.join(
+            f'<div title="{rgb_hex(rgb)}: {pct:.1f}%" '
+            f'style="width:{pct}%;background:{rgb_hex(rgb)};'
+            f'height:48px;"></div>'
+            for rgb, pct in colors
+        )
+
+        st.markdown(
+            f'<div style="display:flex;width:100%;'
+            f'border-radius:10px;overflow:hidden;'
+            f'margin-bottom:25px;">{segments}</div>',
+            unsafe_allow_html=True
+        )
+
+        for rgb, pct in colors:
+            hex_value = rgb_hex(rgb)
+            st.markdown(
+                f'<div style="display:flex;align-items:center;'
+                f'gap:12px;margin-bottom:12px;">'
+                f'<span style="width:85px;font-size:13px;">'
+                f'{hex_value}</span>'
+                f'<div style="flex:1;background:#252830;'
+                f'border-radius:5px;overflow:hidden;">'
+                f'<div style="width:{pct}%;height:22px;'
+                f'background:{hex_value};"></div></div>'
+                f'<span style="width:55px;text-align:right;">'
+                f'{pct:.1f}%</span></div>',
+                unsafe_allow_html=True
+            )
+
 
         pixels = np.asarray(sample, dtype=np.float32).reshape(-1, 3)
         avg = pixels.mean(axis=0)

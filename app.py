@@ -384,12 +384,11 @@ if uploaded is not None:
                         mime='text/plain'
                     )
 
-            except Exception:
-                st.warning(
-                    'AI analysis is temporarily unavailable. '
-                    'Please check your API configuration '
-                    'or try again later.'
-                )
+                       except Exception as e:
+                st.error("AI analysis failed.")
+                st.write("Error type:", type(e).__name__)
+                st.write("Error code:", getattr(e, "code", "Unknown"))
+                st.write("Error status:", getattr(e, "status", "Unknown"))
 
         png = make_palette(colors)
         st.download_button('⬇️ Download palette PNG', png, file_name='film_color_palette.png', mime='image/png')

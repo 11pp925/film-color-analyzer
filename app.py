@@ -213,10 +213,102 @@ if uploaded is not None:
         else:
             temperature = 'Relatively balanced red/blue'
         brightness = 'Bright' if mean_brightness >= 170 else ('Dark' if mean_brightness < 85 else 'Medium brightness')
-        st.subheader('Simple visual observations')
-        st.write(f'**Color tendency:** {temperature}')
-        st.write(f'**Overall brightness:** {brightness} ({mean_brightness:.0f}/255)')
-        st.caption('These are simplified numerical observations. Color meaning depends on narrative and context.')
+
+        st.subheader('Visual Analysis')
+
+        hsv_image = np.asarray(
+            sample.convert('HSV'),
+            dtype=np.float32
+        )
+
+        saturation = float(
+            hsv_image[:, :, 1].mean() / 255 * 100
+        )
+
+        luminance = (
+            0.2126 * pixels[:, 0]
+            + 0.7152 * pixels[:, 1]
+            + 0.0722 * pixels[:, 2]
+        )
+
+        contrast = float(
+            np.std(luminance) / 127.5 * 100
+        )
+
+        brightness_pct = mean_brightness / 255 * 100
+
+        tone_label = (
+            'Warm' if warm_score > 12
+            else 'Cool' if warm_score < -12
+            else 'Neutral'
+        )
+
+        saturation_label = (
+            'Muted' if saturation < 30
+            else 'Moderate' if saturation < 60
+            else 'Vivid'
+        )
+
+        contrast_label = (
+            'Soft' if contrast < 25
+            else 'Medium' if contrast < 50
+            else 'Strong'
+        )
+
+        metrics = [
+            ('Color Temperature', tone_label,
+             'Red / blue tendency'),
+            ('Brightness', f'{brightness_pct:.0f}%',
+             brightness),
+            ('Saturation', f'{saturation:.0f}%',
+             saturation_label),
+            ('Contrast', f'{contrast:.0f}%',
+             contrast_label)
+        ]
+
+        for start in range(0, 4, 2):
+            metric_cols = st.columns(2)
+
+            for col, (label, value, desc) in zip(
+                metric_cols, metrics[start:start + 2]
+            ):
+                with col:
+                    st.markdown(
+                        f'''
+                        <div style="
+                            background:#191C22;
+                            border:1px solid #343840;
+                            border-radius:12px;
+                            padding:22px;
+                            margin-bottom:12px;">
+                            <div style="
+                                color:#A5A7AD;
+                                font-size:13px;">
+                                {label}
+                            </div>
+                            <div style="
+                                color:#DCC5A0;
+                                font-size:32px;
+                                font-weight:600;
+                                margin:8px 0;">
+                                {value}
+                            </div>
+                            <div style="
+                                color:#A5A7AD;
+                                font-size:13px;">
+                                {desc}
+                            </div>
+                        </div>
+                        ''',
+                        unsafe_allow_html=True
+                    )
+
+        st.caption(
+            'These metrics are simplified estimates '
+            'based on sampled pixels. Cinematic meaning '
+            'depends on narrative and context.'
+        )
+
 
         png = make_palette(colors)
         st.download_button('⬇️ Download palette PNG', png, file_name='film_color_palette.png', mime='image/png')

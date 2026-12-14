@@ -369,7 +369,12 @@ if uploaded is not None:
                     client = genai.Client(
                         api_key=st.secrets['GEMINI_API_KEY']
                     )
+                    available_models = [
+                        m.name for m in client.models.list()
+                        if 'generateContent' in (m.supported_actions or [])
+                    ]
 
+                    st.write("Available models:", available_models)
                     response = client.models.generate_content(
                         model='gemini-2.5-flash',
                         contents=prompt
